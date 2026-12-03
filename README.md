@@ -52,48 +52,7 @@ No meteorological observation from hour *t*+1 is used.
 
 **Input scenarios** (`--scenario`): `indices` (DI, WCI), `trw` (temperature, relative humidity, wind speed), `all` (all five). The historical load is included in every scenario.
 
-## Reproducing the results
 
-Run all commands from the repository root.
-
-### Table 5: input scenarios without calendar features
-```bash
-python experiments/run_lstm.py --scenario indices
-python experiments/run_lstm.py --scenario trw
-python experiments/run_lstm.py --scenario all
-
-python experiments/run_transformer.py --scenario indices
-python experiments/run_transformer.py --scenario trw
-python experiments/run_transformer.py --scenario all
-```
-
-### Table 6: input scenarios with harmonic calendar features
-```bash
-python experiments/run_lstm.py --scenario indices --calendar
-python experiments/run_transformer.py --scenario indices --calendar     # proposed model
-# ... likewise for trw and all
-```
-Optional: `--shift-calendar` (LSTM only) advances the calendar features by one hour, so the LSTM also receives the calendar of the target hour, as the Transformer does through its decoder token.
-
-### Table 7: classical benchmarks (same information set as the Transformer)
-```bash
-python experiments/run_benchmarks.py                        # MLR, SARIMAX and Prophet
-python experiments/run_benchmarks.py --models mlr sarimax   # a subset
-```
-
-### Table 8: computational cost
-```bash
-python experiments/computational_cost.py
-```
-
-### Outputs
-Each run writes to `results/<run name>/`:
-- `fold_metrics.csv`: MAPE, MAE, MSE and R² per fold
-- `predictions_fold<k>.csv`: actual and forecast load (MW) for every test hour
-- `history_fold<k>.csv`: training and validation loss per epoch (deep models)
-- `figures/` with `--plots`: loss curves and forecast plots
-
-Reported values are the mean ± standard deviation over the four folds.
 
 ## Reproducibility
 
