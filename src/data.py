@@ -43,20 +43,6 @@ def add_calendar_features(df):
     return df
 
 
-def shift_calendar_one_hour(df):
-    """
-    Advance the calendar features by one hour (LSTM option).
-
-    Each row k then carries the calendar of hour k+1, so the last step of a
-    24-hour window (k = t) holds the calendar of the target hour t+1, the same
-    information the Transformer receives through its decoder token.
-    The calendar is deterministic and known in advance, so this uses no future data.
-    """
-    df = df.copy()
-    df[config.CALENDAR_COLS] = df[config.CALENDAR_COLS].shift(-1)
-    return df.dropna()   # removes only the last hour (its shifted calendar is undefined)
-
-
 def rolling_folds(n_samples,
                   train_size=config.TRAIN_SIZE,
                   val_size=config.VAL_SIZE,
