@@ -9,9 +9,7 @@ from tensorflow.keras.models import Sequential
 def build_lstm_model(input_shape, units):
     """
     input_shape : (24, n_features)
-    units       : neurons per LSTM layer, e.g. [87, 93] for two layers (Table 3)
-
-    Optimizer: Adam with default Keras settings (learning rate 1e-3), loss: MSE.
+    units       : neurons per LSTM layer
     """
     model = Sequential()
     if len(units) > 1:
