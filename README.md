@@ -56,14 +56,7 @@ No meteorological observation from hour *t*+1 is used.
 
 ## Reproducibility
 
-Random seeds (Python, NumPy, TensorFlow) are fixed to 42 and deterministic TensorFlow operations are requested. Results were obtained with Python 3.10 and TensorFlow 2.19. Small numerical differences can still occur on other hardware or library versions.
+Random seeds (Python, NumPy, TensorFlow) are fixed to 42 and deterministic TensorFlow operations are requested. Results were obtained with Python 3.10 and TensorFlow 2.19. 
 
-<!-- TODO before release: add the Random Search script, the data-preparation script and the FLOPs measurement. -->
 
-## Citation
 
-If you use this code, please cite the paper (citation details will be added on publication).
-
-## Contact
-
-Nasim Amani: [GitHub](https://github.com/Nasim-Amani)
