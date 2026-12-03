@@ -1,6 +1,6 @@
-"""
-Calendar encoding, rolling-window folds and fold-wise scaling.
-"""
+
+"""Data loading, harmonic calendar encoding, rolling-window folds and fold-wise scaling."""
+
 import os
 import random
 
@@ -23,7 +23,12 @@ def set_global_determinism(seed=config.SEED):
     os.environ["TF_CUDNN_DETERMINISTIC"] = "1"
     print(f"Global random seed set to {seed}. Deterministic operations enabled.")
 
-
+def load_data(path):
+    """Read the hourly dataset and use the timestamp as index."""
+    df = pd.read_csv(path)
+    df[config.DATETIME_COL] = pd.to_datetime(df[config.DATETIME_COL])
+    return df.set_index(config.DATETIME_COL)
+    
 def add_calendar_features(df):
     """Add sin/cos encodings of hour (P=24), day of week (P=7) and month (P=12)."""
     df = df.copy()
