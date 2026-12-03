@@ -24,7 +24,7 @@ def set_global_determinism(seed=config.SEED):
     print(f"Global random seed set to {seed}. Deterministic operations enabled.")
 
 
-def load_data(path=config.DATA_PATH):
+def load_data(path):
     """Read the hourly dataset and use the timestamp as index."""
     df = pd.read_csv(path)
     df[config.DATETIME_COL] = pd.to_datetime(df[config.DATETIME_COL])
