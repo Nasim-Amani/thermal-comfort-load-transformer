@@ -1,5 +1,5 @@
 """
-Evaluation metrics (Eqs. 21-22) and fold summaries.
+Evaluation metrics and fold summaries.
 """
 import numpy as np
 import pandas as pd
