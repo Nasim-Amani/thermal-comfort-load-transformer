@@ -7,8 +7,7 @@ venv/
 
 # Data and outputs (not stored in the repository)
 data/*.csv
-results/*
-!results/.gitkeep
+results/
 
 # OS / editors
 .DS_Store
