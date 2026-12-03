@@ -1,12 +1,5 @@
-"""
-Transformer experiments (Tables 5 and 6).
+"""Rolling-window evaluation of the Transformer (Tables 5 and 6)."""
 
-Examples (run from the repository root):
-    python experiments/run_transformer.py --scenario indices              # Table 5, Indices
-    python experiments/run_transformer.py --scenario indices --calendar   # Table 6, Indices + Calendar (proposed model)
-
-Outputs go to results/<run name>/: fold metrics, test forecasts and loss histories.
-"""
 import argparse
 import os
 import sys
