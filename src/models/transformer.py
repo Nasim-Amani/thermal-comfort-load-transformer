@@ -1,9 +1,8 @@
 """
 Encoder-decoder Transformer for one-hour-ahead load forecasting.
 
-Encoder input : the 24-hour sequence X_t (shape 24 x n)
-Decoder input : one token z_{t+1} (shape 1 x n), see src/sequences.py
-Output        : forecast of the load at hour t+1
+Encoder input: 24-hour sequence X_t (24 x n); decoder input: token z_(t+1) (1 x n);
+output: load at hour t+1. Samples are built in src/sequences.py.
 """
 import numpy as np
 import tensorflow as tf
@@ -12,9 +11,6 @@ from tensorflow.keras.layers import Dropout, LayerNormalization, MultiHeadAttent
 from tensorflow.keras.models import Model
 
 
-# ---------------------------------------------------------------------------
-# Building blocks
-# ---------------------------------------------------------------------------
 def get_angles(pos, k, d):
     i = k // 2
     return pos / np.power(10000, 2 * i / d)
@@ -47,7 +43,7 @@ class EncoderLayer(tf.keras.layers.Layer):
         self.dropout_ffn = Dropout(dropout_rate)
 
     def call(self, x, training=None, mask=None):
-        attn_output = self.mha(query=x, value=x, key=x, attention_mask=mask)   # self-attention
+        attn_output = self.mha(query=x, value=x, key=x, attention_mask=mask)
         out1 = self.layernorm1(x + attn_output)
         ffn_output = self.dropout_ffn(self.ffn(out1), training=training)
         return self.layernorm2(out1 + ffn_output)
@@ -66,17 +62,15 @@ class DecoderLayer(tf.keras.layers.Layer):
         self.dropout_ffn = Dropout(dropout_rate)
 
     def call(self, x, enc_output, src_mask, tgt_mask, training=None):
-        # Block 1: masked self-attention over the decoder token
         attn1, _ = self.mha1(query=x, value=x, key=x, attention_mask=tgt_mask,
                              return_attention_scores=True)
         q1 = self.layernorm1(attn1 + x)
 
-        # Block 2: cross-attention, the decoder attends to all 24 encoder positions
+        # Cross-attention: the decoder attends to all 24 encoder positions
         attn2, _ = self.mha2(q1, enc_output, enc_output, attention_mask=src_mask,
                              return_attention_scores=True)
         attn2 = self.layernorm2(attn2 + q1)
 
-        # Block 3: feed-forward
         ffn_output = self.dropout_ffn(self.ffn(attn2), training=training)
         return self.layernorm3(ffn_output + attn2)
 
@@ -86,22 +80,16 @@ def generate_causal_mask(seq_len):
     return tf.linalg.band_part(tf.ones((seq_len, seq_len)), -1, 0)
 
 
-# ---------------------------------------------------------------------------
-# Model builder
-# ---------------------------------------------------------------------------
 def build_transformer_model(input_shape, target_shape, num_layers, embedding_dim, num_heads,
                             fully_connected_dim, dropout_rate, layernorm_eps=1e-6,
                             input_seq_len=24, output_seq_len=1):
     """
-    input_shape  : (24, n)  encoder input
-    target_shape : (1, n)   decoder token
-    Hyperparameters: see TRANSFORMER_PARAMS in src/config.py (Table 4).
-    `num_layers` encoder layers and `num_layers` decoder layers are used.
-
-    Optimizer: Adam (beta_1=0.9, beta_2=0.98, epsilon=1e-9), loss: MSE.
+    input_shape: (24, n) encoder input; target_shape: (1, n) decoder token.
+    num_layers encoder and num_layers decoder layers; values in TRANSFORMER_PARAMS (src/config.py).
+    Optimizer: Adam (beta_1=0.9, beta_2=0.98, epsilon=1e-9); loss: MSE.
     """
-    input_a = tf.keras.layers.Input(shape=input_shape, dtype=tf.float32)    # encoder
-    input_b = tf.keras.layers.Input(shape=target_shape, dtype=tf.float32)   # decoder
+    input_a = tf.keras.layers.Input(shape=input_shape, dtype=tf.float32)
+    input_b = tf.keras.layers.Input(shape=target_shape, dtype=tf.float32)
 
     tgt_mask = generate_causal_mask(output_seq_len)
     src_mask = None   # cross-attention sees all 24 encoder positions
