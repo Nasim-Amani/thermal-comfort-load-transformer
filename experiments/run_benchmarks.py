@@ -25,7 +25,7 @@ def parse_args():
     p = argparse.ArgumentParser(description="One-step-ahead classical benchmarks.")
     p.add_argument("--models", nargs="+", default=["mlr", "sarimax", "prophet"],
                    choices=["mlr", "sarimax", "prophet"])
-    p.add_argument("--data", default=config.DATA_PATH)
+    p.add_argument("--data", required=True, help="path to the dataset CSV")
     p.add_argument("--out", default="results")
     return p.parse_args()
 
