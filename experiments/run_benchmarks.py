@@ -1,4 +1,4 @@
-"""Benchmark models (MLR, SARIMAX, Prophet) under the same information set (Table 7)."""
+"""Benchmark models (MLR, SARIMAX, Prophet) under the same information set."""
 
 import argparse
 import logging
@@ -56,9 +56,6 @@ def benchmark_folds(df):
         yield fold, train_df, test_df
 
 
-# ---------------------------------------------------------------------------
-# Models
-# ---------------------------------------------------------------------------
 def run_mlr(df, lag_cols, out_dir):
     """MLR on the 72 lagged values + 6 target-hour calendar features (78 predictors)."""
     features = lag_cols + config.CALENDAR_COLS
@@ -141,7 +138,6 @@ def main():
     np.random.seed(config.SEED)
 
     df, lag_cols = build_lagged_frame(load_data(args.data))
-    print(df[[config.TARGET, f"{config.TARGET}_lag1", f"{config.TARGET}_lag24"]].iloc[24:27])  # lag check
 
     runners = {
         "mlr":     lambda d: run_mlr(df, lag_cols, d),
