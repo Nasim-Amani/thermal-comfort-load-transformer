@@ -1,16 +1,11 @@
-"""
-Stacked LSTM for one-hour-ahead load forecasting.
-"""
+"""Stacked LSTM for one-hour-ahead load forecasting."""
 import tensorflow as tf
 from tensorflow.keras.layers import LSTM, Dense
 from tensorflow.keras.models import Sequential
 
 
 def build_lstm_model(input_shape, units):
-    """
-    input_shape : (24, n_features)
-    units       : neurons per LSTM layer
-    """
+    """input_shape: (24, n_features); units: neurons per LSTM layer."""
     model = Sequential()
     if len(units) > 1:
         model.add(LSTM(units=units[0], input_shape=input_shape, return_sequences=True))
