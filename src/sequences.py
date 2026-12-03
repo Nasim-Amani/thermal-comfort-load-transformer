@@ -13,8 +13,6 @@ from src import config
 def create_dataset(X_data, y_data, time_steps=config.LOOKBACK):
     """
     LSTM samples.
-
-    X: rows i ... i+23 (all input columns)   ->   y: target at row i+24
     """
     Xs, ys = [], []
     for i in range(len(X_data) - time_steps):
@@ -27,12 +25,6 @@ def prepare_tensors(data_window, shift_cols, target_col=config.TARGET,
                     enc_seq_len=config.LOOKBACK, dec_seq_len=1):
     """
     Transformer samples (encoder input, decoder token, target).
-
-    encoder input : rows t-23 ... t (all columns)
-    decoder token : row t+1, where every column in `shift_cols` (load and weather)
-                    is overwritten with its value at hour t. Only the calendar
-                    columns, which are known in advance, keep their t+1 values.
-    target        : load at hour t+1
     """
     seq_len = enc_seq_len + dec_seq_len
     hist_col_idx = [data_window.columns.get_loc(col) for col in shift_cols]
