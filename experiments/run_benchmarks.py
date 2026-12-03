@@ -1,19 +1,5 @@
-"""
-Classical benchmarks (Table 7): MLR, SARIMAX and Prophet.
+"""Benchmark models (MLR, SARIMAX, Prophet) under the same information set (Table 7)."""
 
-Every benchmark receives the same information set as the Transformer
-(Indices + Calendar configuration), evaluated one step ahead:
-  - load, DI and WCI of hours t-23 ... t
-  - harmonic calendar features of the target hour t+1 (known in advance)
-
-All models are scored on exactly the same target hours as the deep models:
-hours 24 ... 2189 of each test block (2,166 hours per fold).
-Lacking early stopping, the benchmarks are trained on training + validation windows.
-
-Examples (run from the repository root):
-    python experiments/run_benchmarks.py                    # all three models
-    python experiments/run_benchmarks.py --models mlr sarimax
-"""
 import argparse
 import logging
 import os
