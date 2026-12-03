@@ -1,6 +1,5 @@
-"""
-Optional per-fold figures: loss curves, full test-window forecast, zoomed forecast.
-"""
+"""Loss curves and actual-vs-predicted forecast plots for each fold."""
+
 import os
 
 import matplotlib
