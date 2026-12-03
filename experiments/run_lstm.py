@@ -1,14 +1,6 @@
-"""
-LSTM experiments (Tables 5 and 6).
 
-Examples (run from the repository root):
-    python experiments/run_lstm.py --scenario indices                 # Table 5, Indices
-    python experiments/run_lstm.py --scenario indices --calendar      # Table 6, Indices + Calendar
-    python experiments/run_lstm.py --scenario indices --calendar --shift-calendar
-        # calendar advanced by one hour, so the LSTM also sees the calendar of the target hour
+"""Rolling-window evaluation of the LSTM (Tables 5 and 6)."""
 
-Outputs go to results/<run name>/: fold metrics, test forecasts and loss histories.
-"""
 import argparse
 import os
 import sys
