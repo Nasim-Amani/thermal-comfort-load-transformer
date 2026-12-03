@@ -17,8 +17,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root
 
 from src import config
-from src.data import (add_calendar_features, load_data, rolling_folds, scale_fold,
-                      set_global_determinism, shift_calendar_one_hour)
+from src.data import add_calendar_features, load_data, rolling_folds, scale_fold, set_global_determinism
 
 
 def parse_args():
@@ -53,7 +52,10 @@ def main():
     if args.calendar:
         df = add_calendar_features(df)
         if args.shift_calendar:
-            df = shift_calendar_one_hour(df)
+            # Advance the calendar by one hour: the last step (k = t) then carries the
+            # target-hour calendar c(t+1), as in the Transformer decoder token (known in advance)
+            df[config.CALENDAR_COLS] = df[config.CALENDAR_COLS].shift(-1)
+            df = df.dropna()   # removes only the last hour, whose shifted calendar is undefined
         feature_cols += config.CALENDAR_COLS
     ordered_cols = [config.TARGET] + feature_cols      # load first, then exogenous, then calendar
 
