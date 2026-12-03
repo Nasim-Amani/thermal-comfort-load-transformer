@@ -1,15 +1,5 @@
-"""
-Computational cost of the proposed models (Table 8): parameters, model size, inference latency.
+"""Inference latency of the trained models (Table 8)."""
 
-The models are built with the Indices + Calendar configuration. Parameters, size and
-latency depend only on the architecture, not on the trained weights.
-Latency is the median over repeated single-sample forecasts, after a warm-up call.
-
-Examples (run from the repository root):
-    python experiments/computational_cost.py
-    python experiments/computational_cost.py --scenario indices --repeats 100
-    python experiments/computational_cost.py --scenario indices --no-calendar
-"""
 import argparse
 import os
 import platform
