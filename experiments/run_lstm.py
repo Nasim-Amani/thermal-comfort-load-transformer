@@ -1,5 +1,4 @@
-
-"""Rolling-window evaluation of the LSTM (Tables 5 and 6)."""
+"""Rolling-window evaluation of the LSTM."""
 
 import argparse
 import os
@@ -29,16 +28,16 @@ def main():
     if args.shift_calendar and not args.calendar:
         sys.exit("--shift-calendar requires --calendar")
 
-    # Seeds are fixed once, before anything else, exactly as in the original experiments
+    # Seeds are fixed before TensorFlow is imported, for reproducibility
     set_global_determinism(config.SEED)
 
-    from tensorflow import keras            # imported after the seeds are set
+    from tensorflow import keras
     from src.metrics import compute_metrics, summarise
     from src.models.lstm import build_lstm_model
     from src.sequences import create_dataset
     from src.utils import run_name, save_fold_outputs
 
-    # ---- data and input columns -------------------------------------------
+    # Data and input columns: load first, then exogenous inputs, then calendar
     df = load_data(args.data)
     feature_cols = list(config.SCENARIOS[args.scenario])
     if args.calendar:
@@ -49,13 +48,13 @@ def main():
             df[config.CALENDAR_COLS] = df[config.CALENDAR_COLS].shift(-1)
             df = df.dropna()   # removes only the last hour, whose shifted calendar is undefined
         feature_cols += config.CALENDAR_COLS
-    ordered_cols = [config.TARGET] + feature_cols      # load first, then exogenous, then calendar
+    ordered_cols = [config.TARGET] + feature_cols
 
     name = run_name("lstm", args.scenario, args.calendar, args.shift_calendar)
     out_dir = os.path.join(args.out, name)
     print(f"Run: {name} | inputs per time step: {ordered_cols}")
 
-    # ---- rolling-window cross-validation -----------------------------------
+    # Rolling-window cross-validation
     fold_results = []
     for fold, tr, va, te in rolling_folds(len(df)):
         print(f"\n{'=' * 50}\nLSTM FOLD {fold}\n{'=' * 50}")
