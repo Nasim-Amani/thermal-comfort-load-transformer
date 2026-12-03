@@ -1,5 +1,5 @@
 """
-Data loading, calendar encoding, rolling-window folds and fold-wise scaling.
+Calendar encoding, rolling-window folds and fold-wise scaling.
 """
 import os
 import random
@@ -24,15 +24,8 @@ def set_global_determinism(seed=config.SEED):
     print(f"Global random seed set to {seed}. Deterministic operations enabled.")
 
 
-def load_data(path):
-    """Read the hourly dataset and use the timestamp as index."""
-    df = pd.read_csv(path)
-    df[config.DATETIME_COL] = pd.to_datetime(df[config.DATETIME_COL])
-    return df.set_index(config.DATETIME_COL)
-
-
 def add_calendar_features(df):
-    """Add sin/cos encodings of hour (P=24), day of week (P=7, 0 = Monday) and month (P=12)."""
+    """Add sin/cos encodings of hour (P=24), day of week (P=7) and month (P=12)."""
     df = df.copy()
     df["Hour_sin"] = np.sin(2 * np.pi * df.index.hour / 24)
     df["Hour_cos"] = np.cos(2 * np.pi * df.index.hour / 24)
@@ -50,9 +43,6 @@ def rolling_folds(n_samples,
                   step_size=config.STEP_SIZE):
     """
     Yield (fold_number, train_slice, val_slice, test_slice) as positional index slices.
-
-    The window of train + validation + test moves forward by `step_size` hours.
-    Folds whose test block would run past the end of the data are skipped.
     """
     fold = 1
     for start in range(0, n_samples - train_size - val_size, step_size):
@@ -68,8 +58,6 @@ def rolling_folds(n_samples,
 def scale_fold(train_df, val_df, test_df, feature_cols, target_col=config.TARGET):
     """
     Min-Max scale features and target with parameters fitted on the training window only.
-
-    Returns the scaled copies and the target scaler (to transform forecasts back to MW).
     """
     train_df, val_df, test_df = train_df.copy(), val_df.copy(), test_df.copy()
     f_scaler = MinMaxScaler().fit(train_df[feature_cols])
