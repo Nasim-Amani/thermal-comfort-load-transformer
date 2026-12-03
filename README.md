@@ -35,12 +35,6 @@ Python 3.10 is recommended.
 pip install -r requirements.txt
 ```
 
-## Data
-
-- **Electricity load:** hourly load of Washington, D.C., 1 January 1987 – 31 January 1990 (27,048 hours), published in the public domain by the University of Washington, Seattle.
-- **Meteorology:** hourly temperature, relative humidity and wind speed for the same location (38.9072° N, 77.0369° W) and period, from the [NASA POWER](https://power.larc.nasa.gov/) project.
-
-
 
 ## Forecasting set-up
 
