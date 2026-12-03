@@ -37,7 +37,10 @@ pip install -r requirements.txt
 
 ## Data
 
-Place the prepared dataset at `data/all_features_clean_updated.csv`. See [`data/README.md`](data/README.md) for the sources and the required columns.
+- **Electricity load:** hourly load of Washington, D.C., 1 January 1987 – 31 January 1990 (27,048 hours), published in the public domain by the University of Washington, Seattle.
+- **Meteorology:** hourly temperature, relative humidity and wind speed for the same location (38.9072° N, 77.0369° W) and period, from the [NASA POWER](https://power.larc.nasa.gov/) project.
+
+
 
 ## Forecasting set-up
 
