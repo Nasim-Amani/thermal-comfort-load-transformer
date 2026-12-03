@@ -18,7 +18,7 @@ def parse_args():
     p.add_argument("--calendar", action="store_true", help="add harmonic calendar features")
     p.add_argument("--shift-calendar", action="store_true",
                    help="advance calendar features by one hour (requires --calendar)")
-    p.add_argument("--data", default=config.DATA_PATH)
+    p.add_argument("--data", required=True, help="path to the dataset CSV")
     p.add_argument("--out", default="results")
     p.add_argument("--plots", action="store_true", help="save loss and forecast figures per fold")
     return p.parse_args()
