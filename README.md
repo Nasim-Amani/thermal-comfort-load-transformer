@@ -23,8 +23,8 @@ An encoder–decoder Transformer forecasts the electricity load of the next hour
 │   ├── run_lstm.py
 │   ├── run_transformer.py
 │   ├── run_benchmarks.py
-│   └── computational_cost.py
-└── results/                    # outputs (created when the scripts run)
+    └── computational_cost.py
+
 ```
 
 ## Installation
