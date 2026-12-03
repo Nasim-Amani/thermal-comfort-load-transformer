@@ -1,6 +1,7 @@
 """Settings used in all experiments."""
 
-SEED = 42
+SEED = 42    # fixed for reproducibility
+
 DATETIME_COL = "DateTime"
 TARGET = "Load"
 
