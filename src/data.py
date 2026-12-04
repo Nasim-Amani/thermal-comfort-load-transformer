@@ -28,6 +28,15 @@ def load_data(path):
     df = pd.read_csv(path)
     df[config.DATETIME_COL] = pd.to_datetime(df[config.DATETIME_COL])
     return df.set_index(config.DATETIME_COL)
+
+def discomfort_index(T, RH):
+    """DI from temperature T (°C) and relative humidity RH (%)."""
+    return 1.8 * T + 32 - (0.55 - 0.0055 * RH) * (1.8 * T - 26)
+
+
+def wind_chill_index(T, WS):
+    """WCI from temperature T (°C) and wind speed WS (km/h)."""
+    return 13.12 + 0.6215 * T - 11.37 * WS ** 0.16 + 0.3965 * T * WS ** 0.16
     
 def add_calendar_features(df):
     """Add sin/cos encodings of hour (P=24), day of week (P=7) and month (P=12)."""
