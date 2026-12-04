@@ -35,12 +35,6 @@ Python 3.10 is recommended.
 pip install -r requirements.txt
 ```
 
-## Data
-
-- **Electricity load:** hourly load of Washington, D.C., 1 January 1987 – 31 January 1990 (27,048 hours), published in the public domain by the University of Washington, Seattle.
-- **Meteorology:** hourly temperature, relative humidity and wind speed for the same location (38.9072° N, 77.0369° W) and period, from the [NASA POWER](https://power.larc.nasa.gov/) project.
-
-
 
 ## Forecasting set-up
 
@@ -58,59 +52,11 @@ No meteorological observation from hour *t*+1 is used.
 
 **Input scenarios** (`--scenario`): `indices` (DI, WCI), `trw` (temperature, relative humidity, wind speed), `all` (all five). The historical load is included in every scenario.
 
-## Reproducing the results
 
-Run all commands from the repository root.
-
-### Table 5: input scenarios without calendar features
-```bash
-python experiments/run_lstm.py --scenario indices
-python experiments/run_lstm.py --scenario trw
-python experiments/run_lstm.py --scenario all
-
-python experiments/run_transformer.py --scenario indices
-python experiments/run_transformer.py --scenario trw
-python experiments/run_transformer.py --scenario all
-```
-
-### Table 6: input scenarios with harmonic calendar features
-```bash
-python experiments/run_lstm.py --scenario indices --calendar
-python experiments/run_transformer.py --scenario indices --calendar     # proposed model
-# ... likewise for trw and all
-```
-Optional: `--shift-calendar` (LSTM only) advances the calendar features by one hour, so the LSTM also receives the calendar of the target hour, as the Transformer does through its decoder token.
-
-### Table 7: classical benchmarks (same information set as the Transformer)
-```bash
-python experiments/run_benchmarks.py                        # MLR, SARIMAX and Prophet
-python experiments/run_benchmarks.py --models mlr sarimax   # a subset
-```
-
-### Table 8: computational cost
-```bash
-python experiments/computational_cost.py
-```
-
-### Outputs
-Each run writes to `results/<run name>/`:
-- `fold_metrics.csv`: MAPE, MAE, MSE and R² per fold
-- `predictions_fold<k>.csv`: actual and forecast load (MW) for every test hour
-- `history_fold<k>.csv`: training and validation loss per epoch (deep models)
-- `figures/` with `--plots`: loss curves and forecast plots
-
-Reported values are the mean ± standard deviation over the four folds.
 
 ## Reproducibility
 
-Random seeds (Python, NumPy, TensorFlow) are fixed to 42 and deterministic TensorFlow operations are requested. Results were obtained with Python 3.10 and TensorFlow 2.19. Small numerical differences can still occur on other hardware or library versions.
+Random seeds (Python, NumPy, TensorFlow) are fixed to 42 and deterministic TensorFlow operations are requested. Results were obtained with Python 3.10 and TensorFlow 2.19. 
 
-<!-- TODO before release: add the Random Search script, the data-preparation script and the FLOPs measurement. -->
 
-## Citation
 
-If you use this code, please cite the paper (citation details will be added on publication).
-
-## Contact
-
-Nasim Amani: [GitHub](https://github.com/Nasim-Amani)

@@ -1,4 +1,4 @@
-"""Benchmark models (MLR, SARIMAX, Prophet) under the same information set (Table 7)."""
+"""Benchmark models (MLR, SARIMAX, Prophet) under the same information set."""
 
 import argparse
 import logging
@@ -32,9 +32,8 @@ def parse_args():
 
 def build_lagged_frame(df):
     """
-    Each row is a TARGET hour (t+1).
-    <var>_lag1 = value at t, ..., <var>_lag24 = value at t-23, for Load, DI and WCI.
-    Calendar columns are not shifted: they describe the target hour.
+    One row per target hour t+1. Predictors: Load, DI and WCI at t, t-1, ..., t-23
+    (<var>_lag1 ... <var>_lag24) and the calendar of hour t+1 (known in advance).
     """
     df = add_calendar_features(df)
     lag_cols = []
@@ -47,7 +46,6 @@ def build_lagged_frame(df):
 
 
 def benchmark_folds(df):
-    """Same fold boundaries as the deep models; benchmarks train on train + validation."""
     train_size = config.TRAIN_SIZE + config.VAL_SIZE
     for fold, tr, va, te in rolling_folds(len(df)):
         train_df = df.iloc[tr.start:va.stop].dropna()      # drops only the first 24 hours of fold 1
@@ -56,11 +54,7 @@ def benchmark_folds(df):
         yield fold, train_df, test_df
 
 
-# ---------------------------------------------------------------------------
-# Models
-# ---------------------------------------------------------------------------
 def run_mlr(df, lag_cols, out_dir):
-    """MLR on the 72 lagged values + 6 target-hour calendar features (78 predictors)."""
     features = lag_cols + config.CALENDAR_COLS
     results = []
     for fold, train_df, test_df in benchmark_folds(df):
@@ -73,13 +67,6 @@ def run_mlr(df, lag_cols, out_dir):
 
 
 def run_sarimax(df, out_dir):
-    """
-    SARIMAX(1,0,1)(1,0,1)_24, orders fixed a priori.
-    Exogenous inputs: DI_t, WCI_t (values at the forecast origin) + target-hour calendar.
-    Load history enters through the AR/MA terms. After fitting, the model is run through the
-    test block with fixed parameters, updating with the observed load every hour, so each
-    forecast uses only data up to the previous hour.
-    """
     import statsmodels.api as sm
 
     exog = ["DI_temp_lag1", "WC_temp_lag1"] + config.CALENDAR_COLS
@@ -105,11 +92,6 @@ def run_sarimax(df, out_dir):
 
 
 def run_prophet(df, lag_cols, out_dir):
-    """
-    Prophet (default settings) with the same 72 lagged values as extra regressors.
-    Its built-in daily, weekly and yearly seasonality models the calendar effects.
-    Prophet has no autoregressive component; past load enters only through the regressors.
-    """
     from prophet import Prophet
     logging.getLogger("cmdstanpy").setLevel(logging.ERROR)
 
@@ -141,7 +123,6 @@ def main():
     np.random.seed(config.SEED)
 
     df, lag_cols = build_lagged_frame(load_data(args.data))
-    print(df[[config.TARGET, f"{config.TARGET}_lag1", f"{config.TARGET}_lag24"]].iloc[24:27])  # lag check
 
     runners = {
         "mlr":     lambda d: run_mlr(df, lag_cols, d),

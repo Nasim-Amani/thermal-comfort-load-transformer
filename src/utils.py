@@ -1,20 +1,13 @@
-"""
-Small helpers shared by the experiment scripts.
-"""
+"""Helpers for naming runs and saving outputs."""
 import os
 
 import numpy as np
 import pandas as pd
 
 
-def run_name(model, scenario, calendar, shift_calendar=False):
+def run_name(model, scenario, calendar):
     """Folder name for one experiment, e.g. 'transformer_indices_cal'."""
-    name = f"{model}_{scenario}"
-    if calendar:
-        name += "_cal"
-    if shift_calendar:
-        name += "_shifted"
-    return name
+    return f"{model}_{scenario}" + ("_cal" if calendar else "")
 
 
 def save_fold_outputs(out_dir, fold, actuals, preds, history=None):

@@ -1,4 +1,4 @@
-"""Rolling-window evaluation of the Transformer (Tables 5 and 6)."""
+"""Rolling-window evaluation of the Transformer."""
 
 import argparse
 import os
@@ -15,7 +15,7 @@ def parse_args():
     p = argparse.ArgumentParser(description="Rolling-window evaluation of the Transformer.")
     p.add_argument("--scenario", choices=config.SCENARIOS.keys(), required=True)
     p.add_argument("--calendar", action="store_true", help="add harmonic calendar features")
-    p.add_argument("--data", default=config.DATA_PATH)
+    p.add_argument("--data", required=True, help="path to the dataset CSV")
     p.add_argument("--out", default="results")
     p.add_argument("--plots", action="store_true", help="save loss and forecast figures per fold")
     return p.parse_args()
@@ -24,16 +24,16 @@ def parse_args():
 def main():
     args = parse_args()
 
-    # Seeds are fixed once, before anything else, exactly as in the original experiments
+    # Seeds are fixed before TensorFlow is imported, for reproducibility
     set_global_determinism(config.SEED)
 
-    from tensorflow import keras            # imported after the seeds are set
+    from tensorflow import keras
     from src.metrics import compute_metrics, summarise
     from src.models.transformer import build_transformer_model
     from src.sequences import prepare_tensors
     from src.utils import run_name, save_fold_outputs
 
-    # ---- data and input columns -------------------------------------------
+    # Data and input columns: load first, then exogenous inputs, then calendar
     df = load_data(args.data)
     exog_cols = list(config.SCENARIOS[args.scenario])
     feature_cols = exog_cols + (config.CALENDAR_COLS if args.calendar else [])
@@ -41,14 +41,14 @@ def main():
         df = add_calendar_features(df)
     ordered_cols = [config.TARGET] + feature_cols
 
-    # Columns replaced by their value at hour t in the decoder token (everything except the calendar)
+    # Columns taken at hour t in the decoder token (all except the calendar)
     shift_cols = [config.TARGET] + exog_cols
 
     name = run_name("transformer", args.scenario, args.calendar)
     out_dir = os.path.join(args.out, name)
     print(f"Run: {name} | inputs per time step: {ordered_cols}")
 
-    # ---- rolling-window cross-validation -----------------------------------
+    # Rolling-window cross-validation
     fold_results = []
     for fold, tr, va, te in rolling_folds(len(df)):
         print(f"\n{'=' * 50}\nTRANSFORMER FOLD {fold}\n{'=' * 50}")
