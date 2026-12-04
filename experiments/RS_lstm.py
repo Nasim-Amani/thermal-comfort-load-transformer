@@ -1,4 +1,4 @@
-"""Random Search of the LSTM hyperparameters."""
+"""RS of the LSTM HPs."""
 
 import argparse
 import os
