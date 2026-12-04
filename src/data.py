@@ -1,6 +1,4 @@
-
-"""Data loading, harmonic calendar encoding, rolling-window folds and fold-wise scaling."""
-
+"""Data loading, thermal comfort indices, harmonic calendar encoding, rolling-window folds and fold-wise scaling."""
 import os
 import random
 
