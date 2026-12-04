@@ -1,5 +1,6 @@
 # Python 3.10
 tensorflow==2.19.*
+keras-tuner
 numpy
 pandas
 scikit-learn
