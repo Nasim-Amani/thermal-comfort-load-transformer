@@ -15,8 +15,6 @@ def parse_args():
     p = argparse.ArgumentParser(description="Rolling-window evaluation of the LSTM.")
     p.add_argument("--scenario", choices=config.SCENARIOS.keys(), required=True)
     p.add_argument("--calendar", action="store_true", help="add harmonic calendar features")
-    p.add_argument("--shift-calendar", action="store_true",
-                   help="advance calendar features by one hour (requires --calendar)")
     p.add_argument("--data", required=True, help="path to the dataset CSV")
     p.add_argument("--out", default="results")
     p.add_argument("--plots", action="store_true", help="save loss and forecast figures per fold")
@@ -25,8 +23,6 @@ def parse_args():
 
 def main():
     args = parse_args()
-    if args.shift_calendar and not args.calendar:
-        sys.exit("--shift-calendar requires --calendar")
 
     # Seeds are fixed before TensorFlow is imported, for reproducibility
     set_global_determinism(config.SEED)
@@ -42,15 +38,10 @@ def main():
     feature_cols = list(config.SCENARIOS[args.scenario])
     if args.calendar:
         df = add_calendar_features(df)
-        if args.shift_calendar:
-            # Advance the calendar by one hour: the last step (k = t) then carries the
-            # target-hour calendar c(t+1), as in the Transformer decoder token (known in advance)
-            df[config.CALENDAR_COLS] = df[config.CALENDAR_COLS].shift(-1)
-            df = df.dropna()   # removes only the last hour, whose shifted calendar is undefined
         feature_cols += config.CALENDAR_COLS
     ordered_cols = [config.TARGET] + feature_cols
 
-    name = run_name("lstm", args.scenario, args.calendar, args.shift_calendar)
+    name = run_name("lstm", args.scenario, args.calendar)
     out_dir = os.path.join(args.out, name)
     print(f"Run: {name} | inputs per time step: {ordered_cols}")
 
