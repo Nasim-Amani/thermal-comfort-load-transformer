@@ -80,3 +80,26 @@ def scale_fold(train_df, val_df, test_df, feature_cols, target_col=config.TARGET
         part[[target_col]] = t_scaler.transform(part[[target_col]])
 
     return train_df, val_df, test_df, t_scaler
+
+
+def build_lagged_frame(df):
+    """
+    One row per target hour t+1. Predictors: Load, DI and WCI at t, t-1, ..., t-23
+    (<var>_lag1 ... <var>_lag24) and the calendar of hour t+1 (known in advance).
+    """
+    df = add_calendar_features(df)
+    lag_cols = []
+    for var in [config.TARGET, "DI_temp", "WC_temp"]:
+        for k in range(1, config.LOOKBACK + 1):
+            name = f"{var}_lag{k}"
+            df[name] = df[var].shift(k)
+            lag_cols.append(name)
+    return df, lag_cols
+
+
+def benchmark_folds(df):
+    """Same fold boundaries as the deep models; without early stopping, benchmarks train on train + validation."""
+    for fold, tr, va, te in rolling_folds(len(df)):
+        train_df = df.iloc[tr.start:va.stop].dropna()      # drops only the first 24 hours of fold 1
+        test_df = df.iloc[te]
+        yield fold, train_df, test_df
