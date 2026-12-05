@@ -4,11 +4,9 @@ import os
 import numpy as np
 import pandas as pd
 
-
 def run_name(model, scenario, calendar):
     """Folder name for one experiment, e.g. 'transformer_indices_cal'."""
     return f"{model}_{scenario}" + ("_cal" if calendar else "")
-
 
 def save_fold_outputs(out_dir, fold, actuals, preds, history=None):
     """Save test-window actuals and forecasts (MW) and the loss history of one fold."""
