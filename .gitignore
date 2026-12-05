@@ -5,9 +5,11 @@ __pycache__/
 .venv/
 venv/
 
-# Data and outputs (not stored in the repository)
-data/*.csv
+# Data and outputs
+*.csv
 results/
+rs_lstm/
+rs_transformer/
 
 # OS / editors
 .DS_Store
